@@ -49,7 +49,7 @@ namespace SerwisNapraw
 			}
 			else
 			{
-				lblSerwerWww.Text = "Serwer WWW: niedostępny (port zajęty lub brak uprawnień — szczegóły w dzienniku zdarzeń).";
+				lblSerwerWww.Text = "Serwer WWW: niedostępny (port zajęty lub brak uprawnień - szczegóły w dzienniku zdarzeń).";
 			}
 		}
 

@@ -132,7 +132,7 @@ namespace SerwisNapraw
             lblSerwerWww.Name = "lblSerwerWww";
             lblSerwerWww.Size = new Size(500, 20);
             lblSerwerWww.TabIndex = 8;
-            lblSerwerWww.Text = "Serwer WWW: —";
+            lblSerwerWww.Text = "Serwer WWW: -";
             //
             // Form1
             //

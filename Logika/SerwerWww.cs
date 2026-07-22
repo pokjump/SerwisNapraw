@@ -148,11 +148,15 @@ namespace SerwisNapraw
 			button { background: #1a3c6e; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-top: 8px; }
 		";
 
-		private static string Szablon(string tytul, string tresc) => $@"<!doctype html>
+		private static string Szablon(string tytul, string tresc, bool autoOdswiez = false)
+		{
+			string odswiezanie = autoOdswiez ? "<meta http-equiv=\"refresh\" content=\"10\">" : "";
+			return $@"<!doctype html>
 <html lang=""pl"">
 <head>
 <meta charset=""utf-8"">
 <meta name=""viewport"" content=""width=device-width, initial-scale=1"">
+{odswiezanie}
 <title>{WebEncode(tytul)}</title>
 <style>{Styl}</style>
 </head>
@@ -160,11 +164,13 @@ namespace SerwisNapraw
 {tresc}
 </body>
 </html>";
+		}
 
 		private static string RenderujListe(List<Naprawa> naprawy)
 		{
 			var sb = new StringBuilder();
-			sb.Append("<h1>Zlecenia serwisowe — podgląd</h1>");
+			sb.Append("<h1>Zlecenia serwisowe</h1>");
+			sb.Append("<p>Strona odświeża się automatycznie co 10 sekund.</p>");
 			sb.Append("<table><tr><th>Kod</th><th>Data przyjęcia</th><th>Klient</th><th>Sprzęt</th><th>Status</th><th></th></tr>");
 
 			foreach (var n in naprawy.OrderByDescending(x => x.Data))
@@ -181,7 +187,7 @@ namespace SerwisNapraw
 			}
 
 			sb.Append("</table>");
-			return Szablon("Zlecenia serwisowe", sb.ToString());
+			return Szablon("Zlecenia serwisowe", sb.ToString(), autoOdswiez: true);
 		}
 
 		private static string RenderujSzczegoly(Naprawa naprawa)

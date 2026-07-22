@@ -279,14 +279,18 @@ namespace SerwisNapraw
 				return;
 			}
 
-			string opis = string.Join(", ", dane.Czynnosci.Where(c => !string.IsNullOrWhiteSpace(c)));
-			if (string.IsNullOrWhiteSpace(opis) || opis.Length < 3)
+			string czynnosci = string.Join(", ", dane.Czynnosci.Where(c => !string.IsNullOrWhiteSpace(c)));
+			string opis = czynnosci;
+			if (!string.IsNullOrWhiteSpace(dane.Uwagi))
 			{
-				ZglosBlad?.Invoke(this, new KomunikatEventArgs("Opis usterki jest wymagany."));
-				return;
+				opis = string.IsNullOrWhiteSpace(opis) ? dane.Uwagi.Trim() : opis + " | Uwagi: " + dane.Uwagi;
 			}
 
-			if (!string.IsNullOrWhiteSpace(dane.Uwagi)) opis += " | Uwagi: " + dane.Uwagi;
+			if (string.IsNullOrWhiteSpace(opis) || opis.Length < 3)
+			{
+				ZglosBlad?.Invoke(this, new KomunikatEventArgs("Opis usterki jest wymagany - zaznacz przynajmniej jedną czynność lub wpisz opis w polu \"Uwagi / opis\"."));
+				return;
+			}
 
 			Sprzet? sprzet = KonfiguracjaSystemu.StworzSprzet(dane.Typ);
 			if (sprzet == null)
@@ -305,7 +309,7 @@ namespace SerwisNapraw
 			Serwisant? wykonawca = WybierzSerwisanta(dane.Typ);
 			if (wykonawca == null)
 			{
-				ZglosKomunikat?.Invoke(this, new KomunikatEventArgs("Uwaga: brak dostępnych serwisantów — zlecenie przyjęto bez przypisania wykonawcy."));
+				ZglosKomunikat?.Invoke(this, new KomunikatEventArgs("Uwaga: brak dostępnych serwisantów - zlecenie przyjęto bez przypisania wykonawcy."));
 			}
 
 			var nowaNaprawa = new Naprawa

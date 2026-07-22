@@ -70,7 +70,7 @@ namespace SerwisNapraw
 					}
 					catch
 					{
-						// Backup też uszkodzony — spadnij do obsługi poniżej.
+						// Backup też uszkodzony - spadnij do obsługi poniżej.
 					}
 				}
 
