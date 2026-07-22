@@ -47,14 +47,33 @@ Filename: "{app}\{#MyAppExeName}"; Description: "Uruchom {#MyAppName}"; Flags: n
 var
   DataDirPage: TInputDirWizardPage;
 
+// Po zaakceptowaniu UAC Windows czasem nie przenosi okna instalatora na wierzch
+// (blokada "focus stealing") - wymuszamy to jawnie, żeby okno nie chowało się za innymi.
+function SetForegroundWindow(hWnd: LongInt): LongInt;
+  external 'SetForegroundWindow@user32.dll stdcall';
+
+procedure PrzywrocOknoNaWierzch;
+begin
+  WizardForm.BringToFront;
+  SetForegroundWindow(WizardForm.Handle);
+end;
+
 procedure InitializeWizard;
 begin
+  PrzywrocOknoNaWierzch;
+
   DataDirPage := CreateInputDirPage(wpSelectTasks,
     'Lokalizacja danych', 'Gdzie aplikacja ma przechowywać bazę zleceń i konfigurację?',
     'Domyślnie dane są zapisywane w profilu bieżącego użytkownika. Możesz wskazać inny folder (np. na dysku sieciowym), albo kliknąć Dalej, aby zostawić ustawienie domyślne.',
     False, '');
   DataDirPage.Add('');
   DataDirPage.Values[0] := ExpandConstant('{userappdata}\SerwisNapraw');
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID = wpWelcome then
+    PrzywrocOknoNaWierzch;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
