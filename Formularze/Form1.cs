@@ -35,6 +35,12 @@ namespace SerwisNapraw
 
 		private void UruchomSerwerWww()
 		{
+			if (!Ustawienia.SerwerWwwWlaczony)
+			{
+				lblSerwerWww.Text = "Serwer WWW: wyłączony w ustawieniach.";
+				return;
+			}
+
 			var kontekstUi = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
 			serwerWww = new SerwerWww(serwis, kontekstUi);
 			serwerWww.Uruchom();

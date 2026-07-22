@@ -11,6 +11,8 @@ namespace SerwisNapraw
 		public List<string> TypyNiestandardowe { get; set; } = new List<string>();
 		public Dictionary<string, List<string>> Usterki { get; set; } = new Dictionary<string, List<string>>();
 		public List<Serwisant> Serwisanci { get; set; } = new List<Serwisant>();
+		public string NazwaSerwisu { get; set; } = "";
+		public string TelefonSerwisu { get; set; } = "";
 	}
 
 	public static class KonfiguracjaSystemu
@@ -21,6 +23,18 @@ namespace SerwisNapraw
 		private static HashSet<string> typyNiestandardowe = new HashSet<string>();
 		private static Dictionary<string, List<string>> usterkiDlaTypu = new Dictionary<string, List<string>>();
 		private static List<Serwisant> dostepniSerwisanci = new List<Serwisant>();
+		private static string nazwaSerwisu = "";
+		private static string telefonSerwisu = "";
+
+		public static string NazwaSerwisu => nazwaSerwisu;
+		public static string TelefonSerwisu => telefonSerwisu;
+
+		public static void UstawDaneSerwisu(string nazwa, string telefon)
+		{
+			nazwaSerwisu = (nazwa ?? "").Trim();
+			telefonSerwisu = (telefon ?? "").Trim();
+			Zapisz();
+		}
 
 		public static void ZarejestrujNowyTyp(string nazwa)
 		{
@@ -136,6 +150,8 @@ namespace SerwisNapraw
 			typyNiestandardowe.Clear();
 			usterkiDlaTypu.Clear();
 			dostepniSerwisanci.Clear();
+			nazwaSerwisu = "";
+			telefonSerwisu = "";
 		}
 
 		public static bool Wczytaj()
@@ -171,6 +187,8 @@ namespace SerwisNapraw
 				}
 
 				dostepniSerwisanci = new List<Serwisant>(dane.Serwisanci);
+				nazwaSerwisu = dane.NazwaSerwisu ?? "";
+				telefonSerwisu = dane.TelefonSerwisu ?? "";
 
 				return true;
 			}
@@ -189,7 +207,9 @@ namespace SerwisNapraw
 				{
 					TypyNiestandardowe = typyNiestandardowe.ToList(),
 					Usterki = usterkiDlaTypu.ToDictionary(w => w.Key, w => new List<string>(w.Value)),
-					Serwisanci = dostepniSerwisanci
+					Serwisanci = dostepniSerwisanci,
+					NazwaSerwisu = nazwaSerwisu,
+					TelefonSerwisu = telefonSerwisu
 				};
 
 				string json = JsonSerializer.Serialize(dane, OpcjeSerializacji);

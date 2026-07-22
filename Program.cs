@@ -17,6 +17,12 @@ namespace SerwisNapraw
             Application.ThreadException += ObslugaWyjatkuWatku;
             AppDomain.CurrentDomain.UnhandledException += ObslugaWyjatkuDomeny;
 
+            Ustawienia.Wczytaj();
+            if (Ustawienia.SciezkaDanychNadpisana != null)
+            {
+                SciezkiAplikacji.KatalogDanych = Ustawienia.SciezkaDanychNadpisana;
+            }
+
             WczytajKonfiguracje();
 
             Application.Run(new Form1());

@@ -33,6 +33,7 @@ namespace SerwisNapraw
 			double y = 40;
 
 			y = RysujTytul(gfx, page, "Potwierdzenie przyjęcia do naprawy", y);
+			y = RysujDaneSerwisu(gfx, y, szerokosc);
 
 			y = RysujWiersz(gfx, $"Numer zlecenia: {naprawa.Kod}", y, szerokosc, pogrubiony: true);
 			y = RysujWiersz(gfx, $"Data przyjęcia: {naprawa.Data:dd.MM.yyyy HH:mm}", y, szerokosc);
@@ -71,6 +72,7 @@ namespace SerwisNapraw
 			double y = 40;
 
 			y = RysujTytul(gfx, page, "Potwierdzenie zakończenia naprawy", y);
+			y = RysujDaneSerwisu(gfx, y, szerokosc);
 
 			y = RysujWiersz(gfx, $"Numer zlecenia: {naprawa.Kod}", y, szerokosc, pogrubiony: true);
 			y = RysujWiersz(gfx, $"Data przyjęcia: {naprawa.Data:dd.MM.yyyy HH:mm}", y, szerokosc);
@@ -110,6 +112,30 @@ namespace SerwisNapraw
 		{
 			gfx.DrawString(tytul, FontTytul, XBrushes.Black, new XRect(0, y, page.Width.Point, 30), XStringFormats.TopCenter);
 			return y + 45;
+		}
+
+		private static double RysujDaneSerwisu(XGraphics gfx, double y, double szerokosc)
+		{
+			string nazwa = KonfiguracjaSystemu.NazwaSerwisu;
+			string telefon = KonfiguracjaSystemu.TelefonSerwisu;
+
+			if (string.IsNullOrWhiteSpace(nazwa) && string.IsNullOrWhiteSpace(telefon))
+			{
+				return y;
+			}
+
+			if (!string.IsNullOrWhiteSpace(nazwa))
+			{
+				gfx.DrawString(nazwa, FontNaglowek, XBrushes.Black, new XRect(0, y, szerokosc + 2 * LewyMargines, WysokoscWiersza), XStringFormats.TopCenter);
+				y += WysokoscWiersza;
+			}
+			if (!string.IsNullOrWhiteSpace(telefon))
+			{
+				gfx.DrawString("Kontakt: " + telefon, FontTekst, XBrushes.Black, new XRect(0, y, szerokosc + 2 * LewyMargines, WysokoscWiersza), XStringFormats.TopCenter);
+				y += WysokoscWiersza;
+			}
+
+			return y + 10;
 		}
 
 		private static double RysujNaglowek(XGraphics gfx, string tekst, double y)

@@ -35,6 +35,13 @@ namespace SerwisNapraw
 			this.lstSerwisanci = new System.Windows.Forms.ListBox();
 			this.label3 = new System.Windows.Forms.Label();
 			this.cmbTypSprzetu = new System.Windows.Forms.ComboBox();
+			this.tabPdf = new System.Windows.Forms.TabPage();
+			this.lblPdfInfo = new System.Windows.Forms.Label();
+			this.label4 = new System.Windows.Forms.Label();
+			this.txtNazwaSerwisu = new System.Windows.Forms.TextBox();
+			this.label5 = new System.Windows.Forms.Label();
+			this.txtTelefonSerwisu = new System.Windows.Forms.TextBox();
+			this.btnZapiszDaneSerwisu = new System.Windows.Forms.Button();
 			this.tabControl1.SuspendLayout();
 			this.tabSprzet.SuspendLayout();
 			this.grpUsterki.SuspendLayout();
@@ -47,6 +54,7 @@ namespace SerwisNapraw
 			// 
 			this.tabControl1.Controls.Add(this.tabSprzet);
 			this.tabControl1.Controls.Add(this.tabSerwisanci);
+			this.tabControl1.Controls.Add(this.tabPdf);
 			this.tabControl1.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.tabControl1.Location = new System.Drawing.Point(0, 0);
 			this.tabControl1.Name = "tabControl1";
@@ -269,9 +277,78 @@ namespace SerwisNapraw
 			this.lstSerwisanci.Name = "lstSerwisanci";
 			this.lstSerwisanci.Size = new System.Drawing.Size(260, 334);
 			this.lstSerwisanci.TabIndex = 0;
-			// 
+			//
+			// tabPdf
+			//
+			this.tabPdf.Controls.Add(this.btnZapiszDaneSerwisu);
+			this.tabPdf.Controls.Add(this.txtTelefonSerwisu);
+			this.tabPdf.Controls.Add(this.label5);
+			this.tabPdf.Controls.Add(this.txtNazwaSerwisu);
+			this.tabPdf.Controls.Add(this.label4);
+			this.tabPdf.Controls.Add(this.lblPdfInfo);
+			this.tabPdf.Location = new System.Drawing.Point(4, 24);
+			this.tabPdf.Name = "tabPdf";
+			this.tabPdf.Padding = new System.Windows.Forms.Padding(3);
+			this.tabPdf.Size = new System.Drawing.Size(642, 422);
+			this.tabPdf.TabIndex = 2;
+			this.tabPdf.Text = "Serwis / PDF";
+			this.tabPdf.UseVisualStyleBackColor = true;
+			//
+			// lblPdfInfo
+			//
+			this.lblPdfInfo.AutoSize = true;
+			this.lblPdfInfo.Location = new System.Drawing.Point(15, 15);
+			this.lblPdfInfo.MaximumSize = new System.Drawing.Size(500, 0);
+			this.lblPdfInfo.Name = "lblPdfInfo";
+			this.lblPdfInfo.Size = new System.Drawing.Size(460, 30);
+			this.lblPdfInfo.TabIndex = 0;
+			this.lblPdfInfo.Text = "Te dane są opcjonalne i pojawią się w nagłówku generowanych potwierdzeń PDF. Można je zostawić puste.";
+			//
+			// label4
+			//
+			this.label4.AutoSize = true;
+			this.label4.Location = new System.Drawing.Point(15, 60);
+			this.label4.Name = "label4";
+			this.label4.Size = new System.Drawing.Size(83, 15);
+			this.label4.TabIndex = 1;
+			this.label4.Text = "Nazwa serwisu:";
+			//
+			// txtNazwaSerwisu
+			//
+			this.txtNazwaSerwisu.Location = new System.Drawing.Point(15, 78);
+			this.txtNazwaSerwisu.Name = "txtNazwaSerwisu";
+			this.txtNazwaSerwisu.PlaceholderText = "np. Serwis Komputerowy Jan Kowalski";
+			this.txtNazwaSerwisu.Size = new System.Drawing.Size(400, 23);
+			this.txtNazwaSerwisu.TabIndex = 2;
+			//
+			// label5
+			//
+			this.label5.AutoSize = true;
+			this.label5.Location = new System.Drawing.Point(15, 114);
+			this.label5.Name = "label5";
+			this.label5.Size = new System.Drawing.Size(124, 15);
+			this.label5.TabIndex = 3;
+			this.label5.Text = "Telefon kontaktowy:";
+			//
+			// txtTelefonSerwisu
+			//
+			this.txtTelefonSerwisu.Location = new System.Drawing.Point(15, 132);
+			this.txtTelefonSerwisu.Name = "txtTelefonSerwisu";
+			this.txtTelefonSerwisu.PlaceholderText = "np. 600 100 200";
+			this.txtTelefonSerwisu.Size = new System.Drawing.Size(400, 23);
+			this.txtTelefonSerwisu.TabIndex = 4;
+			//
+			// btnZapiszDaneSerwisu
+			//
+			this.btnZapiszDaneSerwisu.Location = new System.Drawing.Point(15, 170);
+			this.btnZapiszDaneSerwisu.Name = "btnZapiszDaneSerwisu";
+			this.btnZapiszDaneSerwisu.Size = new System.Drawing.Size(400, 35);
+			this.btnZapiszDaneSerwisu.TabIndex = 5;
+			this.btnZapiszDaneSerwisu.Text = "Zapisz";
+			this.btnZapiszDaneSerwisu.UseVisualStyleBackColor = true;
+			//
 			// FormKonfiguracja
-			// 
+			//
 			this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.ClientSize = new System.Drawing.Size(650, 450);
@@ -318,5 +395,12 @@ namespace SerwisNapraw
 		private System.Windows.Forms.Button btnDodajSerwisanta;
 		private System.Windows.Forms.Label label3;
 		private System.Windows.Forms.ComboBox cmbTypSprzetu;
+		private System.Windows.Forms.TabPage tabPdf;
+		private System.Windows.Forms.Label lblPdfInfo;
+		private System.Windows.Forms.Label label4;
+		private System.Windows.Forms.TextBox txtNazwaSerwisu;
+		private System.Windows.Forms.Label label5;
+		private System.Windows.Forms.TextBox txtTelefonSerwisu;
+		private System.Windows.Forms.Button btnZapiszDaneSerwisu;
 	}
 }

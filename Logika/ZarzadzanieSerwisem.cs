@@ -82,6 +82,16 @@ namespace SerwisNapraw
 
 		public List<string> DajUsterkiDlaTypu(string typ) => KonfiguracjaSystemu.DajCzynnosci(typ);
 
+		public string NazwaSerwisu => KonfiguracjaSystemu.NazwaSerwisu;
+
+		public string TelefonSerwisu => KonfiguracjaSystemu.TelefonSerwisu;
+
+		public void UstawDaneSerwisu(string nazwa, string telefon)
+		{
+			KonfiguracjaSystemu.UstawDaneSerwisu(nazwa, telefon);
+			ZglosKomunikat?.Invoke(this, new KomunikatEventArgs("Zapisano dane serwisu."));
+		}
+
 		public void DodajNowyTypSprzetu(string nazwa)
 		{
 			if (string.IsNullOrWhiteSpace(nazwa))

@@ -15,6 +15,10 @@ namespace SerwisNapraw
         public List<string> DajCzynnosci(string typ) => serwis.DajUsterkiDlaTypu(typ);
         public List<Serwisant> DajSerwisantow() => serwis.DajSerwisantow();
 
+        public string NazwaSerwisu => serwis.NazwaSerwisu;
+        public string TelefonSerwisu => serwis.TelefonSerwisu;
+        public void UstawDaneSerwisu(string nazwa, string telefon) => serwis.UstawDaneSerwisu(nazwa, telefon);
+
         public void DodajTyp(string nazwa) => serwis.DodajNowyTypSprzetu(nazwa);
         public void UsunTyp(string nazwa) => serwis.UsunTypSprzetu(nazwa);
         public void DodajCzynnosc(string typ, string nazwa) => serwis.DodajCzynnosc(typ, nazwa);

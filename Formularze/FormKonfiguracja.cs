@@ -31,6 +31,15 @@ namespace SerwisNapraw
 
 			lstTypy.SelectedIndexChanged += WyborTypu;
 			cmbTypSprzetu.SelectedIndexChanged += WyborTypuCombo;
+
+			txtNazwaSerwisu.Text = kontroler.NazwaSerwisu;
+			txtTelefonSerwisu.Text = kontroler.TelefonSerwisu;
+			btnZapiszDaneSerwisu.Click += ZapiszDaneSerwisu;
+		}
+
+		private void ZapiszDaneSerwisu(object? sender, EventArgs e)
+		{
+			kontroler.UstawDaneSerwisu(txtNazwaSerwisu.Text, txtTelefonSerwisu.Text);
 		}
 
 		protected override void OnFormClosed(FormClosedEventArgs e)
