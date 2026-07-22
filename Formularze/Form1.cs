@@ -1,7 +1,3 @@
-using System;
-using System.Threading;
-using System.Windows.Forms;
-
 namespace SerwisNapraw
 {
 	public partial class Form1 : Form

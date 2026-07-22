@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
 using PdfSharp.Drawing;
 using PdfSharp.Fonts;
 using PdfSharp.Pdf;
@@ -12,15 +9,22 @@ namespace SerwisNapraw
 		private const double LewyMargines = 40;
 		private const double WysokoscWiersza = 18;
 
-		// Kolejność deklaracji pól statycznych ma znaczenie: resolver musi zostać
-		// ustawiony zanim jakikolwiek XFont zostanie utworzony (PDFsharp 6 nie ma
-		// domyślnego rozpoznawania czcionek systemowych na .NET/.NET Core).
-		private static readonly bool czcionkiZainicjalizowane = ZainicjalizujCzcionki();
+		static GeneratorPdf()
+		{
+			GlobalFontSettings.FontResolver = new RozpoznawaczCzcionekWindows();
+		}
 
-		private static readonly XFont FontTytul = new XFont("Arial", 18, XFontStyleEx.Bold);
-		private static readonly XFont FontNaglowek = new XFont("Arial", 13, XFontStyleEx.Bold);
-		private static readonly XFont FontTekst = new XFont("Arial", 11);
-		private static readonly XFont FontMaly = new XFont("Arial", 8);
+		private static XFont? fontTytul;
+		private static XFont FontTytul => fontTytul ??= new XFont("Arial", 18, XFontStyleEx.Bold);
+
+		private static XFont? fontNaglowek;
+		private static XFont FontNaglowek => fontNaglowek ??= new XFont("Arial", 13, XFontStyleEx.Bold);
+
+		private static XFont? fontTekst;
+		private static XFont FontTekst => fontTekst ??= new XFont("Arial", 11);
+
+		private static XFont? fontMaly;
+		private static XFont FontMaly => fontMaly ??= new XFont("Arial", 8);
 
 		public static string GenerujPotwierdzeniePrzyjecia(Naprawa naprawa)
 		{
@@ -203,15 +207,6 @@ namespace SerwisNapraw
 			string sciezka = Path.Combine(SciezkiAplikacji.KatalogPdf, nazwa);
 			document.Save(sciezka);
 			return sciezka;
-		}
-
-		private static bool ZainicjalizujCzcionki()
-		{
-			if (GlobalFontSettings.FontResolver == null)
-			{
-				GlobalFontSettings.FontResolver = new RozpoznawaczCzcionekWindows();
-			}
-			return true;
 		}
 
 		private class RozpoznawaczCzcionekWindows : IFontResolver

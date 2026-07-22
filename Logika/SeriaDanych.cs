@@ -1,5 +1,3 @@
-using System.Drawing;
-
 namespace SerwisNapraw
 {
 	public class SeriaDanych

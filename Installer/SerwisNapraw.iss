@@ -1,5 +1,5 @@
 #define MyAppName "SerwisNapraw"
-#define MyAppVersion "2.5"
+#define MyAppVersion "2.5.1"
 #define MyAppPublisher "pokjump"
 #define MyAppURL "https://github.com/pokjump/SerwisNapraw"
 #define MyAppExeName "SerwisNapraw.exe"
@@ -16,7 +16,7 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 LicenseFile=..\LICENSE
 OutputDir=..\SerwisNapraw\release-artifacts
-OutputBaseFilename=SerwisNapraw-Setup-v2.5
+OutputBaseFilename=SerwisNapraw-Setup-v2.5.1
 SetupIconFile=..\SerwisNapraw\Assets\icon.ico
 Compression=lzma2
 SolidCompression=yes
@@ -47,8 +47,6 @@ Filename: "{app}\{#MyAppExeName}"; Description: "Uruchom {#MyAppName}"; Flags: n
 var
   DataDirPage: TInputDirWizardPage;
 
-// Po zaakceptowaniu UAC Windows czasem nie przenosi okna instalatora na wierzch
-// (blokada "focus stealing") - wymuszamy to jawnie, żeby okno nie chowało się za innymi.
 function SetForegroundWindow(hWnd: LongInt): LongInt;
   external 'SetForegroundWindow@user32.dll stdcall';
 

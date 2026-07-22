@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace SerwisNapraw
 {
     public class KontrolerZakonczeniaZlecenia
@@ -19,7 +17,7 @@ namespace SerwisNapraw
             string czynnosci = "";
             foreach (var item in wybraneCzynnosci)
             {
-                czynnosci += item.ToString() + ", ";
+                czynnosci += (item?.ToString() ?? "") + ", ";
             }
             serwis.RozliczNaprawe(n, robocizna, czesci, opisCzesci, czynnosci);
         }

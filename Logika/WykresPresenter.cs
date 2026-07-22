@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-
 namespace SerwisNapraw
 {
 	public class WykresPresenter
@@ -15,8 +11,6 @@ namespace SerwisNapraw
 
 		public List<SeriaDanych> Serie { get; private set; }
 
-		// Tworzony od nowa za każdym otwarciem FormWykresy (KontrolerWykresow), więc
-		// serwisant dodany po starcie aplikacji trafia na wykres bez dodatkowej logiki odświeżania.
 		public WykresPresenter(ZarzadzanieSerwisem z)
 		{
 			serwis = z;
@@ -28,17 +22,17 @@ namespace SerwisNapraw
 		{
 			Dodaj("Nowe zlecenia", kolory[0], "Nowe", true);
 			Dodaj("Zakończone (ogółem)", kolory[1], "Zakończone", false);
-			Dodaj("Komputery", kolory[2], "Komputer", false);
-			Dodaj("Telefony", kolory[3], "Telefon", false);
-			Dodaj("Monitory", kolory[4], "Monitor", false);
-			Dodaj("Drukarki", kolory[5], "Drukarka", false);
 
-			var serwisanci = serwis.DajSerwisantow();
-			int idx = 6;
-			foreach (var s in serwisanci)
+			int idx = 2;
+			foreach (var typ in serwis.DajTypySprzetu())
 			{
-				Color k = kolory[idx % kolory.Count];
-				Dodaj("Zakończone: " + s.Imie, k, "Serwisant:" + s.Imie, false);
+				Dodaj(typ, kolory[idx % kolory.Count], typ, false);
+				idx++;
+			}
+
+			foreach (var s in serwis.DajSerwisantow())
+			{
+				Dodaj("Zakończone: " + s.Imie, kolory[idx % kolory.Count], "Serwisant:" + s.Imie, false);
 				idx++;
 			}
 		}

@@ -1,6 +1,3 @@
-using System;
-using System.IO;
-
 namespace SerwisNapraw
 {
 	public static class Logger
@@ -32,7 +29,6 @@ namespace SerwisNapraw
 			}
 			catch
 			{
-				// Logowanie nigdy nie może wywrócić aplikacji.
 			}
 		}
 
@@ -42,8 +38,7 @@ namespace SerwisNapraw
 			if (plik.Exists && plik.Length > MaxRozmiarBajty)
 			{
 				string stary = Path.Combine(plik.DirectoryName!, "log.stary.txt");
-				File.Copy(sciezka, stary, overwrite: true);
-				File.Delete(sciezka);
+				File.Move(sciezka, stary, overwrite: true);
 			}
 		}
 	}

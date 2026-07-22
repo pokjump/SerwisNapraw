@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Text.Json;
 
 namespace SerwisNapraw
@@ -66,11 +63,13 @@ namespace SerwisNapraw
 				{
 					try
 					{
-						return WczytajZPliku(bak);
+						var zBackupu = WczytajZPliku(bak);
+						Logger.Blad("Główny plik bazy jest uszkodzony, przywrócono dane z kopii zapasowej.", wyjatekGlowny);
+						Zapisz(zBackupu);
+						return zBackupu;
 					}
 					catch
 					{
-						// Backup też uszkodzony - spadnij do obsługi poniżej.
 					}
 				}
 

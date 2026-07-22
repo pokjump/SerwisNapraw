@@ -1,6 +1,4 @@
-using System;
 using System.Runtime.CompilerServices;
-using System.Windows.Forms;
 
 [assembly: InternalsVisibleTo("SerwisNapraw.Tests")]
 
@@ -18,14 +16,26 @@ namespace SerwisNapraw
             AppDomain.CurrentDomain.UnhandledException += ObslugaWyjatkuDomeny;
 
             Ustawienia.Wczytaj();
-            if (Ustawienia.SciezkaDanychNadpisana != null)
-            {
-                SciezkiAplikacji.KatalogDanych = Ustawienia.SciezkaDanychNadpisana;
-            }
+            ZastosujSciezkeDanych();
 
             WczytajKonfiguracje();
 
             Application.Run(new Form1());
+        }
+
+        private static void ZastosujSciezkeDanych()
+        {
+            if (Ustawienia.SciezkaDanychNadpisana == null) return;
+
+            try
+            {
+                Directory.CreateDirectory(Ustawienia.SciezkaDanychNadpisana);
+                SciezkiAplikacji.KatalogDanych = Ustawienia.SciezkaDanychNadpisana;
+            }
+            catch (Exception wyjatek)
+            {
+                Logger.Blad("Nieprawidłowa ścieżka danych w ustawienia.ini, użyto domyślnej lokalizacji.", wyjatek);
+            }
         }
 
         private static void WczytajKonfiguracje()
@@ -36,7 +46,7 @@ namespace SerwisNapraw
             }
         }
 
-        private static void ObslugaWyjatkuWatku(object? sender, System.Threading.ThreadExceptionEventArgs e)
+        private static void ObslugaWyjatkuWatku(object? sender, ThreadExceptionEventArgs e)
         {
             Logger.Blad("Nieobsłużony wyjątek wątku UI.", e.Exception);
             MessageBox.Show("Wystąpił nieoczekiwany błąd. Szczegóły zapisano w dzienniku zdarzeń.", "Błąd",

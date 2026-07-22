@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Windows.Forms;
-
 namespace SerwisNapraw
 {
 	public partial class FormKonfiguracja : Form

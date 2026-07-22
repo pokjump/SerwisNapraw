@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace SerwisNapraw
@@ -221,8 +217,11 @@ namespace SerwisNapraw
 
 		public List<Naprawa> PobierzAktywneDlaSerwisanta(Serwisant s)
 		{
-			return bazaNapraw.Where(n => !n.CzyZakonczona && n.Wykonawca != null && n.Wykonawca.Imie == s.Imie).ToList();
+			return bazaNapraw.Where(n => JestAktywnaDlaSerwisanta(n, s)).ToList();
 		}
+
+		private static bool JestAktywnaDlaSerwisanta(Naprawa n, Serwisant s) =>
+			!n.CzyZakonczona && n.Wykonawca != null && n.Wykonawca.Imie == s.Imie;
 
 		public List<Naprawa> PrzeszukajHistorie(bool zakonczone, bool aktywne, string tekst)
 		{
@@ -231,6 +230,7 @@ namespace SerwisNapraw
 			return bazaNapraw
 				.Where(n => (n.CzyZakonczona && zakonczone) || (!n.CzyZakonczona && aktywne))
 				.Where(n => string.IsNullOrEmpty(szukaj)
+					|| (n.Kod ?? "").Contains(szukaj, StringComparison.OrdinalIgnoreCase)
 					|| (n.Urzadzenie?.Model ?? "").Contains(szukaj, StringComparison.OrdinalIgnoreCase)
 					|| (n.Wlasciciel?.ImieNazwisko ?? "").Contains(szukaj, StringComparison.OrdinalIgnoreCase)
 					|| (n.Urzadzenie?.NumerSeryjny ?? "").Contains(szukaj, StringComparison.OrdinalIgnoreCase))
@@ -355,7 +355,7 @@ namespace SerwisNapraw
 			var wykwalifikowani = wszyscy.Where(s => s.Kwalifikacje.Contains(typSprzetu)).ToList();
 			var kandydaci = wykwalifikowani.Count > 0 ? wykwalifikowani : wszyscy;
 
-			return kandydaci.OrderBy(s => PobierzAktywneDlaSerwisanta(s).Count).First();
+			return kandydaci.OrderBy(s => bazaNapraw.Count(n => JestAktywnaDlaSerwisanta(n, s))).First();
 		}
 
 		private static bool CzyNipPoprawny(string nip)
@@ -463,21 +463,6 @@ namespace SerwisNapraw
 
 			naprawa.OpisUsterki += $"\n[{DateTime.Now:dd.MM.yyyy HH:mm}] (dopisano przez przeglądarkę): {tresc.Trim()}";
 			return Zapisz();
-		}
-
-		public Dictionary<string, int> DajStatystykiSerwisantow()
-		{
-			return bazaNapraw
-				.Where(n => n.CzyZakonczona && n.Wykonawca != null)
-				.GroupBy(n => n.Wykonawca!.Imie)
-				.ToDictionary(g => g.Key, g => g.Count());
-		}
-
-		public Dictionary<string, int> DajStatystykiSprzetu()
-		{
-			return bazaNapraw
-				.GroupBy(n => RozpoznajTypSprzetu(n.Urzadzenie))
-				.ToDictionary(g => g.Key, g => g.Count());
 		}
 
 		public Dictionary<int, int> DajDaneWykresu(int rok, string kategoria)

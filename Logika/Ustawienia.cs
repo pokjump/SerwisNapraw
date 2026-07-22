@@ -1,11 +1,5 @@
-using System;
-using System.IO;
-
 namespace SerwisNapraw
 {
-	// Opcjonalny plik "ustawienia.ini" obok pliku .exe (tworzony np. przez instalator),
-	// pozwalający nadpisać domyślną ścieżkę danych i wyłączyć serwer WWW bez przebudowy aplikacji.
-	// Format: klucz=wartość, po jednej parze na linię, "#" na początku linii = komentarz.
 	public static class Ustawienia
 	{
 		public static string? SciezkaDanychNadpisana { get; private set; }

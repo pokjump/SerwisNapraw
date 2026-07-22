@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Text.Json;
 
 namespace SerwisNapraw
@@ -20,7 +16,6 @@ namespace SerwisNapraw
 		private static readonly JsonSerializerOptions OpcjeSerializacji = new JsonSerializerOptions { WriteIndented = true };
 
 		private static Dictionary<string, Func<Sprzet>> fabrykaSprzetu = new Dictionary<string, Func<Sprzet>>();
-		private static HashSet<string> typyNiestandardowe = new HashSet<string>();
 		private static Dictionary<string, List<string>> usterkiDlaTypu = new Dictionary<string, List<string>>();
 		private static List<Serwisant> dostepniSerwisanci = new List<Serwisant>();
 		private static string nazwaSerwisu = "";
@@ -41,7 +36,6 @@ namespace SerwisNapraw
 			if (!fabrykaSprzetu.ContainsKey(nazwa))
 			{
 				fabrykaSprzetu.Add(nazwa, () => new SprzetGeneryczny(nazwa));
-				typyNiestandardowe.Add(nazwa);
 				InicjalizujListeUsterek(nazwa);
 				Zapisz();
 			}
@@ -61,7 +55,6 @@ namespace SerwisNapraw
 			{
 				fabrykaSprzetu.Remove(nazwa);
 				usterkiDlaTypu.Remove(nazwa);
-				typyNiestandardowe.Remove(nazwa);
 				Zapisz();
 			}
 		}
@@ -147,7 +140,6 @@ namespace SerwisNapraw
 		internal static void ResetujDlaTestow()
 		{
 			fabrykaSprzetu.Clear();
-			typyNiestandardowe.Clear();
 			usterkiDlaTypu.Clear();
 			dostepniSerwisanci.Clear();
 			nazwaSerwisu = "";
@@ -176,7 +168,6 @@ namespace SerwisNapraw
 					if (!fabrykaSprzetu.ContainsKey(typ))
 					{
 						fabrykaSprzetu.Add(typ, () => new SprzetGeneryczny(typ));
-						typyNiestandardowe.Add(typ);
 						InicjalizujListeUsterek(typ);
 					}
 				}
@@ -205,7 +196,7 @@ namespace SerwisNapraw
 			{
 				var dane = new KonfiguracjaZapis
 				{
-					TypyNiestandardowe = typyNiestandardowe.ToList(),
+					TypyNiestandardowe = fabrykaSprzetu.Keys.ToList(),
 					Usterki = usterkiDlaTypu.ToDictionary(w => w.Key, w => new List<string>(w.Value)),
 					Serwisanci = dostepniSerwisanci,
 					NazwaSerwisu = nazwaSerwisu,

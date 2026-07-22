@@ -150,7 +150,7 @@ namespace SerwisNapraw
             Controls.Add(lstNaprawy);
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "Form1";
-            Text = "Serwis komputerowy v2.5";
+            Text = "Serwis komputerowy v2.5.1";
             ResumeLayout(false);
             PerformLayout();
         }

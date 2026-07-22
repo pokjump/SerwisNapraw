@@ -1,17 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
-using System.Threading;
 
 namespace SerwisNapraw
 {
-	// Lekki serwer HTTP/1.1 pisany ręcznie na TcpListener (bez HttpListener/http.sys),
-	// żeby uniknąć konieczności uruchamiania aplikacji jako administrator (rezerwacja URL ACL).
 	public class SerwerWww
 	{
 		private readonly ZarzadzanieSerwisem serwis;
@@ -90,7 +83,6 @@ namespace SerwisNapraw
 			}
 			catch
 			{
-				// Błąd pojedynczego połączenia nie może wywrócić serwera.
 			}
 		}
 
@@ -115,8 +107,9 @@ namespace SerwisNapraw
 
 			if (metoda == "GET" && (sciezka == "/" || sciezka == ""))
 			{
-				var wszystkie = Wykonaj(() => serwis.DajWszystkie());
-				WyslijHtml(strumien, RenderujListe(wszystkie));
+				string zapytanie = query.GetValueOrDefault("q", "");
+				var wyniki = Wykonaj(() => serwis.PrzeszukajHistorie(true, true, zapytanie));
+				WyslijHtml(strumien, RenderujListe(wyniki, zapytanie));
 				return;
 			}
 
@@ -129,8 +122,6 @@ namespace SerwisNapraw
 			kontekstUi.Send(_ => wynik = funkcja(), null);
 			return wynik;
 		}
-
-		// --- Renderowanie HTML ---
 
 		private const string Styl = @"
 			body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #f5f5f5; color: #222; }
@@ -166,11 +157,15 @@ namespace SerwisNapraw
 </html>";
 		}
 
-		private static string RenderujListe(List<Naprawa> naprawy)
+		private static string RenderujListe(List<Naprawa> naprawy, string zapytanie)
 		{
 			var sb = new StringBuilder();
 			sb.Append("<h1>Zlecenia serwisowe</h1>");
 			sb.Append("<p>Strona odświeża się automatycznie co 10 sekund.</p>");
+			sb.Append("<form method=\"get\" action=\"/\">");
+			sb.Append("<input type=\"text\" name=\"q\" value=\"").Append(WebEncode(zapytanie)).Append("\" placeholder=\"Szukaj po kodzie, modelu, kliencie, numerze seryjnym...\" style=\"width:400px\">");
+			sb.Append(" <button type=\"submit\">Szukaj</button>");
+			sb.Append("</form>");
 			sb.Append("<table><tr><th>Kod</th><th>Data przyjęcia</th><th>Klient</th><th>Sprzęt</th><th>Status</th><th></th></tr>");
 
 			foreach (var n in naprawy.OrderByDescending(x => x.Data))
@@ -187,7 +182,7 @@ namespace SerwisNapraw
 			}
 
 			sb.Append("</table>");
-			return Szablon("Zlecenia serwisowe", sb.ToString(), autoOdswiez: true);
+			return Szablon("Zlecenia serwisowe", sb.ToString(), autoOdswiez: string.IsNullOrEmpty(zapytanie));
 		}
 
 		private static string RenderujSzczegoly(Naprawa naprawa)
@@ -213,8 +208,6 @@ namespace SerwisNapraw
 		}
 
 		private static string WebEncode(string? tekst) => WebUtility.HtmlEncode(tekst ?? "");
-
-		// --- Niskopoziomowa obsługa HTTP ---
 
 		private static (string Metoda, string Sciezka, Dictionary<string, string> Query, Dictionary<string, string> Formularz) OdczytajZadanie(NetworkStream strumien)
 		{
@@ -278,7 +271,6 @@ namespace SerwisNapraw
 				}
 				catch (UriFormatException)
 				{
-					// pomiń niepoprawnie zakodowany fragment
 				}
 			}
 			return wynik;
