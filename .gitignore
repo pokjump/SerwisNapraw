@@ -1,0 +1,17 @@
+## .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+## Rider / VS Code
+.idea/
+.vscode/
+
+## Dane użytkownika generowane przez aplikację (nie powinny trafiać do repo)
+*.pdf
+log.txt
+log.stary.txt
+baza*.json
+konfiguracja.json

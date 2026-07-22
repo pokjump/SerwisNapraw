@@ -1,66 +1,73 @@
-# SerwisNapraw 2.0 - System Zarządzania Serwisem Sprzętu Elektronicznego
+# SerwisNapraw 2.5
 
-Aplikacja desktopowa (Windows Forms) napisana w języku C# służąca do kompleksowej obsługi serwisu naprawczego. System umożliwia przyjmowanie zleceń, zarządzanie pracą serwisantów, konfigurację typów sprzętu oraz analizę statystyk za pomocą autorskiego silnika wykresów.
+Aplikacja desktopowa (Windows Forms, C#) do obsługi serwisu naprawczego sprzętu elektronicznego — przyjmowanie zleceń, zarządzanie serwisantami, konfiguracja typów sprzętu, rozliczanie napraw oraz statystyki.
 
-## 🚀 Główne Funkcjonalności
+Projekt powstał pierwotnie jako zaliczenie na studiach. Od tamtej wersji został znacząco rozbudowany i utwardzony pod kątem realnego użycia (patrz sekcja [Co zmieniło się od wersji zaliczeniowej](#co-zmieniło-się-od-wersji-zaliczeniowej) poniżej).
 
-* **Obsługa Zleceń:** Rejestracja nowych napraw z walidacją danych (NIP, telefon), podział na klientów indywidualnych i firmowych.
-* **Workflow Naprawy:** Śledzenie statusu (W toku / Zakończone), rozliczanie kosztów (części + robocizna) oraz weryfikacja wykonanych czynności.
-* **Zarządzanie Personelem:** Przypisywanie zadań do serwisantów na podstawie ich kwalifikacji.
-* **Dynamiczna Konfiguracja:** Możliwość dodawania nowych typów sprzętu (np. Konsola, Tablet) oraz definiowania dla nich typowych usterek w czasie rzeczywistym.
-* **Historia i Wyszukiwanie:** Przeszukiwanie bazy zleceń po modelu, nazwisku klienta lub numerze seryjnym.
-* **Moduł Raportowy:** Generowanie wykresów słupkowych (statystyki miesięczne) rysowanych od podstaw przy użyciu GDI+ (bez użycia gotowych kontrolek wykresów).
-* **Zapis Danych:** Automatyczna serializacja bazy napraw do pliku JSON.
+## Główne funkcjonalności
 
-## 🛠 Technologie i Architektura
+* **Obsługa zleceń** — rejestracja nowych napraw z walidacją danych (NIP z sumą kontrolną, numer telefonu), obsługa klientów indywidualnych i firmowych, każde zlecenie ma unikalny numer w formacie `NNNN/rok`.
+* **Workflow naprawy** — status W toku / Zakończone, rozliczanie kosztów (części + robocizna), weryfikacja wykonanych czynności, edycja zakończonych zleceń.
+* **Potwierdzenia PDF** — po przyjęciu zlecenia i po jego zakończeniu aplikacja pyta, czy wygenerować i otworzyć potwierdzenie PDF dla klienta.
+* **Podgląd w sieci lokalnej** — wbudowany serwer WWW udostępnia listę zleceń w przeglądarce każdemu urządzeniu w tej samej sieci LAN; można też dopisywać notatki do opisu zlecenia bezpośrednio z przeglądarki.
+* **Zarządzanie personelem** — przypisywanie zadań do serwisantów na podstawie kwalifikacji i aktualnego obciążenia.
+* **Dynamiczna konfiguracja** — dodawanie własnych typów sprzętu i typowych usterek dla każdego z nich, w całości definiowane przez użytkownika (aplikacja nie narzuca żadnych domyślnych typów/serwisantów).
+* **Historia i wyszukiwanie** — przeszukiwanie bazy zleceń po modelu, danych klienta lub numerze seryjnym.
+* **Moduł raportowy** — wykresy słupkowe (statystyki miesięczne) rysowane od podstaw przy użyciu GDI+, bez gotowych kontrolek wykresów, z eksportem do PNG.
+* **Trwałość i bezpieczeństwo danych** — atomowy zapis do JSON, wykrywanie uszkodzenia bazy z automatyczną kopią, logowanie błędów do pliku.
 
-Projekt został zrealizowany z naciskiem na czysty kod i podział odpowiedzialności.
+## Technologie
 
-* **Język:** C# (.NET)
-* **Interfejs:** Windows Forms (WinForms)
-* **Dane:** System.Text.Json (baza danych w pliku `baza.json`)
-* **Grafika:** System.Drawing (GDI+) - własny silnik renderujący wykresy.
+* C# / .NET, Windows Forms
+* `System.Text.Json` — persystencja danych (`baza.json`, `konfiguracja.json` w `%AppData%\SerwisNapraw`)
+* `System.Drawing` (GDI+) — własny silnik renderujący wykresy
+* `System.Net.Sockets` — własny, minimalny serwer HTTP dla podglądu sieciowego (bez zależności od `HttpListener`/http.sys, więc nie wymaga uprawnień administratora)
+* [PDFsharp](https://www.pdfsharp.net/) (MIT) — generowanie potwierdzeń PDF
 
-### Zastosowane Wzorce Projektowe i Rozwiązania:
+## Architektura
 
-1.  **MVC (Model-View-Controller):** Ścisła separacja logiki od interfejsu.
-    * *View:* Formularze (np. `FormDodaj`, `FormWykresy`) zajmują się tylko wyświetlaniem.
-    * *Controller:* (np. `KontrolerDodawaniaZlecenia`) pośredniczy i przygotowuje dane.
-    * *Model/Service:* `ZarzadzanieSerwisem` zawiera całą logikę biznesową i walidację.
-2.  **Fasada:** Klasa `ZarzadzanieSerwisem` jest głównym punktem dostępu do logiki aplikacji dla wszystkich kontrolerów.
-3.  **Observer (Zdarzenia):** Komunikacja między logiką a UI odbywa się poprzez `Event` i `Delegate` (np. `ZglosKomunikat`, `ZadajPytanie`), co zapobiega "zamrażaniu" interfejsu i zapewnia luźne powiązania.
-4.  **Factory Pattern (Fabryka):** Klasa `KonfiguracjaSystemu` wykorzystuje słownik delegatów `Func<Sprzet>` do dynamicznego tworzenia instancji odpowiednich klas sprzętu (Komputer, Telefon itp.) bez konieczności używania rozbudowanych instrukcji `switch`.
+Ścisły podział odpowiedzialności: **Formularze** (widok) → **Kontrolery** → **Logika biznesowa** → **Modele**.
 
-## 📂 Struktura Projektu
+* `Formularze/` — okna WinForms, wyłącznie interakcja z użytkownikiem.
+* `Kontrolery/` — pośredniczą między widokiem a logiką biznesową.
+* `Logika/` — `ZarzadzanieSerwisem` (fasada i logika biznesowa), `KonfiguracjaSystemu` (typy sprzętu, usterki, serwisanci), `ObslugaDanych` (odczyt/zapis JSON), `GeneratorPdf`, `SerwerWww`, `WykresRenderer`/`WykresPresenter` (silnik wykresów), `Logger`.
+* `Modele/` — klasy danych (`Naprawa`, `Klient`, `Serwisant`, `Sprzet` i pochodne).
 
-* **Formularze (`View`):** Odpowiadają za interakcję z użytkownikiem (np. `Form1.cs`, `FormZakoncz.cs`).
-* **Kontrolery (`Controller`):** Logika sterująca konkretnymi oknami (np. `KontrolerSerwisantow.cs`).
-* **Modele (`Model`):** Klasy danych (`Naprawa.cs`, `Klient.cs`, `Serwisant.cs`).
-* **Logika Biznesowa:**
-    * `ZarzadzanieSerwisem.cs` - Mózg aplikacji.
-    * `KonfiguracjaSystemu.cs` - Zarządzanie definicjami sprzętu i pracownikami.
-    * `ObslugaDanych.cs` - Odczyt/Zapis JSON.
-* **Silnik Wykresów:**
-    * `WykresRenderer.cs` - Rysowanie osi, słupków i legendy (GDI+).
-    * `WykresPresenter.cs` - Przygotowanie danych liczbowych dla wykresu.
+Komunikacja logiki z widokiem odbywa się przez zdarzenia (`ZglosKomunikat`, `ZglosBlad`, `ZadajPytanie`, `ZmianaDanych`...), co odseparowuje logikę biznesową od WinForms.
 
-## 🔧 Instalacja i Uruchomienie
+## Instalacja i uruchomienie
 
-1.  Sklonuj repozytorium lub pobierz pliki.
-2.  Otwórz plik rozwiązania (`.sln`) w Visual Studio.
-3.  Upewnij się, że masz zainstalowane środowisko .NET obsługujące WinForms.
-4.  Zbuduj i uruchom projekt (F5).
+1. Sklonuj repozytorium.
+2. Otwórz `SerwisNapraw.slnx` w Visual Studio (wymagany .NET SDK z obsługą Windows Forms).
+3. Zbuduj i uruchom projekt (F5).
 
-> **Uwaga:** Przy pierwszym uruchomieniu aplikacja utworzy plik `baza.json` w folderze wykonywalnym. Domyślna konfiguracja (pracownicy, typy sprzętu) ładowana jest przy każdym starcie z metody `KonfiguracjaSystemu.ZaladujDomyslne()`.
+Przy pierwszym uruchomieniu aplikacja tworzy pliki danych w `%AppData%\SerwisNapraw`. Baza startuje pusta — typy sprzętu, typowe usterki i serwisantów definiuje się samodzielnie w oknie Konfiguracja.
 
-## 📸 Zrzuty Ekranu
-<img width="778" height="496" alt="image" src="https://github.com/user-attachments/assets/8c4ae5b4-02ba-4851-a964-d5939a56ebe9" />
-<img width="475" height="507" alt="image" src="https://github.com/user-attachments/assets/475fcf3d-a07d-45b8-b63d-e917747c83c9" />
-<img width="853" height="475" alt="image" src="https://github.com/user-attachments/assets/ada0fab2-dd27-4b92-b469-e18d4fea6114" />
-<img width="795" height="477" alt="image" src="https://github.com/user-attachments/assets/d65ee4b8-b361-4511-b7ef-d5f959e7093c" />
-<img width="776" height="486" alt="image" src="https://github.com/user-attachments/assets/ffeeb12f-003b-494c-891f-afeb9e87a365" />
-<img width="784" height="590" alt="image" src="https://github.com/user-attachments/assets/69ea2975-c2a7-43e6-ba95-91923542117b" />
-<img width="648" height="479" alt="image" src="https://github.com/user-attachments/assets/65b23db3-bd5b-46b9-81d9-06dc77ca64b7" />
+## Co zmieniło się od wersji zaliczeniowej
 
-## 📝 Autor
-pokjump
+Wersja zaliczeniowa działała, ale miała problemy typowe dla projektu pisanego pod jeden przebieg na studiach: zapis danych nie był atomowy (przerwanie zapisu = utrata bazy), niestandardowe typy sprzętu potrafiły wywrócić serializację, konfiguracja (typy/usterki/serwisanci) znikała po każdym restarcie, brakowało logowania i globalnej obsługi wyjątków, a w statystykach był błąd liczący aktywne naprawy jako zakończone.
+
+Zmiany wprowadzone od tamtej wersji:
+
+**Utwardzenie i poprawki błędów**
+- Atomowy zapis bazy danych (plik tymczasowy + podmiana) z kopią zapasową i wykrywaniem uszkodzenia pliku.
+- Naprawiony błąd serializacji JSON dla niestandardowych typów sprzętu.
+- Trwała konfiguracja — typy sprzętu, usterki i serwisanci zapisywani na dysku i wczytywani przy starcie.
+- Globalna obsługa nieobsłużonych wyjątków oraz logowanie błędów do pliku.
+- Poprawiona walidacja NIP (suma kontrolna) i numeru telefonu.
+- Inteligentniejsze przypisywanie serwisanta do zlecenia (kwalifikacje + aktualne obciążenie zamiast pierwszego z listy).
+- Naprawiony błąd w statystykach liczący aktywne naprawy jako zakończone.
+- Usunięte wycieki uchwytów GDI w silniku wykresów oraz wycieki subskrypcji zdarzeń w oknach dialogowych.
+- Pełne oznaczenia nullable, zestaw testów jednostkowych.
+
+**Nowe funkcje**
+- Edycja zakończonych zleceń.
+- Podgląd zleceń w przeglądarce w sieci lokalnej, z możliwością dopisywania notatek do opisu.
+- Generowanie potwierdzeń PDF (przyjęcie zlecenia i zakończenie naprawy) z automatycznym otwarciem pliku.
+- Unikalny numer każdego zlecenia w formacie `NNNN/rok`.
+- Usunięcie przykładowych/testowych danych (serwisanci, typy sprzętu, usterki) — aplikacja startuje pusta i jest w całości konfigurowana przez użytkownika.
+- Uporządkowana struktura repozytorium (płaska, bez zagnieżdżonych folderów), `.gitignore`, licencja.
+
+## Licencja
+
+Projekt jest dostępny na licencji MIT — zobacz plik [LICENSE](LICENSE).
