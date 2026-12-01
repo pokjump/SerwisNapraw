@@ -15,3 +15,7 @@ log.txt
 log.stary.txt
 baza*.json
 konfiguracja.json
+
+## Pliki budowania instalatora i wersji standalone (trafiają do Releases, nie do repo)
+publish-standalone/
+release-artifacts/

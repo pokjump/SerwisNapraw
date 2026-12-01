@@ -1,5 +1,5 @@
 #define MyAppName "SerwisNapraw"
-#define MyAppVersion "2.5.1"
+#define MyAppVersion "2.6"
 #define MyAppPublisher "pokjump"
 #define MyAppURL "https://github.com/pokjump/SerwisNapraw"
 #define MyAppExeName "SerwisNapraw.exe"
@@ -16,7 +16,7 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 LicenseFile=..\LICENSE
 OutputDir=..\SerwisNapraw\release-artifacts
-OutputBaseFilename=SerwisNapraw-Setup-v2.5.1
+OutputBaseFilename=SerwisNapraw-Setup-v2.6
 SetupIconFile=..\SerwisNapraw\Assets\icon.ico
 Compression=lzma2
 SolidCompression=yes

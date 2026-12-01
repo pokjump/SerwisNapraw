@@ -2,11 +2,3 @@ root = true
 
 [*.cs]
 indent_style = tab
-
-[SerwisNapraw/Kontrolery/*.cs]
-indent_style = space
-indent_size = 4
-
-[SerwisNapraw/Program.cs]
-indent_style = space
-indent_size = 4

@@ -1,4 +1,4 @@
-# SerwisNapraw 2.5
+# SerwisNapraw 2.6
 
 Aplikacja desktopowa (Windows Forms, C#) do obsługi serwisu naprawczego sprzętu elektronicznego - przyjmowanie zleceń, zarządzanie serwisantami, konfiguracja typów sprzętu, rozliczanie napraw oraz statystyki.
 
@@ -26,14 +26,18 @@ Projekt powstał pierwotnie jako zaliczenie na studiach. Od tamtej wersji zosta�
 
 ## Architektura
 
-Ścisły podział odpowiedzialności: **Formularze** (widok) → **Kontrolery** → **Logika biznesowa** → **Modele**.
+Kod jest podzielony na dwie warstwy: **logikę** i **wygląd**.
 
-* `Formularze/` - okna WinForms, wyłącznie interakcja z użytkownikiem.
-* `Kontrolery/` - pośredniczą między widokiem a logiką biznesową.
-* `Logika/` - `ZarzadzanieSerwisem` (fasada i logika biznesowa), `KonfiguracjaSystemu` (typy sprzętu, usterki, serwisanci, dane serwisu), `ObslugaDanych` (odczyt/zapis JSON), `GeneratorPdf`, `SerwerWww`, `Ustawienia` (opcjonalny `ustawienia.ini`), `WykresRenderer`/`WykresPresenter` (silnik wykresów), `Logger`.
-* `Modele/` - klasy danych (`Naprawa`, `Klient`, `Serwisant`, `Sprzet` i pochodne).
+* `SerwisNapraw/Logika/` - wszystko, co nie zależy od okienek:
+  * `ZarzadzanieSerwisem` - cała logika serwisu (zlecenia, walidacja, rozliczanie, wyszukiwanie, statystyki),
+  * `KonfiguracjaSystemu` - typy sprzętu z listą czynności, serwisanci i dane serwisu,
+  * `Dane` - zapis i odczyt bazy JSON, ścieżki danych, `ustawienia.ini`, dziennik błędów,
+  * `Modele` - klasy danych (`Naprawa`, `Klient`, `Serwisant`, `Sprzet`),
+  * `GeneratorPdf` i `SerwerWww` - potwierdzenia PDF i podgląd w sieci LAN.
+* `SerwisNapraw/Formularze/` - okna WinForms i rysowanie wykresu (`Wykres`). Okna wołają bezpośrednio `ZarzadzanieSerwisem` i tylko pokazują wyniki.
+* `SerwisNapraw.Tests/` - testy jednostkowe (xUnit).
 
-Komunikacja logiki z widokiem odbywa się przez zdarzenia (`ZglosKomunikat`, `ZglosBlad`, `ZadajPytanie`, `ZmianaDanych`...), co odseparowuje logikę biznesową od WinForms.
+Logika nie zna okienek: komunikaty, błędy i pytania do użytkownika wysyła zdarzeniami (`ZglosKomunikat`, `ZglosBlad`, `ZadajPytanie`, `ZmianaDanych`...), a okno główne decyduje, jak je pokazać.
 
 ## Instalacja i uruchomienie
 
@@ -49,6 +53,8 @@ Instalator i wersja standalone budowane są ze skryptu `Installer/SerwisNapraw.i
 1. Sklonuj repozytorium.
 2. Otwórz `SerwisNapraw.slnx` w Visual Studio (wymagany .NET SDK z obsługą Windows Forms).
 3. Zbuduj i uruchom projekt (F5).
+
+Testy uruchamia się poleceniem `dotnet test` w głównym folderze repozytorium.
 
 Przy pierwszym uruchomieniu aplikacja tworzy pliki danych w `%AppData%\SerwisNapraw`. Baza startuje pusta - typy sprzętu, typowe usterki i serwisantów definiuje się samodzielnie w oknie Konfiguracja.
 
@@ -84,7 +90,22 @@ Zmiany wprowadzone od tamtej wersji:
 - Usunięcie przykładowych/testowych danych (serwisanci, typy sprzętu, usterki) - aplikacja startuje pusta i jest w całości konfigurowana przez użytkownika.
 - Opcjonalna konfiguracja danych serwisu (nazwa, telefon kontaktowy) widoczna w nagłówku PDF-ów.
 - Instalator Windows (Inno Setup) z możliwością wyboru lokalizacji danych i włączenia/wyłączenia serwera WWW, oraz osobna wersja standalone (pojedynczy plik .exe, bez wymaganego .NET).
-- Uporządkowana struktura repozytorium (płaska, bez zagnieżdżonych folderów), `.gitignore`, licencja.
+- `.gitignore` i licencja.
+
+## Co nowego w 2.6
+
+Wersja 2.6 nie zmienia działania programu. Okna, komunikaty, pliki danych, potwierdzenia PDF i strona podglądu w sieci LAN wyglądają i zachowują się tak samo jak w 2.5.1, a istniejące bazy wczytują się bez zmian. Zmienił się sam kod: jest krótszy i prostszy.
+
+- Usunięta warstwa `Kontrolery/` (8 plików). Kontrolery tylko przekazywały wywołania dalej, więc okna rozmawiają teraz bezpośrednio z `ZarzadzanieSerwisem`.
+- 10 plików z `Modele/` połączonych w jeden plik `Logika/Modele.cs`.
+- Logger, ustawienia, ścieżki danych i zapis bazy połączone w `Logika/Dane.cs`.
+- Silnik wykresów (wcześniej 4 klasy w 4 plikach) połączony w jedną klasę `Formularze/Wykres.cs`.
+- Oba potwierdzenia PDF budowane wspólnym kodem zamiast dwóch prawie identycznych metod.
+- Powtarzające się fragmenty logiki (zgłaszanie błędów, pytania do użytkownika, ustawianie kosztów) zastąpione krótkimi metodami pomocniczymi.
+- Usunięte puste pliki `.resx` i nieużywany kod.
+- Do repozytorium dołączył projekt testów, a kod aplikacji leży w folderze `SerwisNapraw/`.
+
+W liczbach: 25 plików `.cs`/`.resx` zamiast 54, a kod (bez plików projektanta okien) ma około 1870 linii zamiast 2960, czyli około 37% mniej. Wszystkie 19 testów przechodzi, a strona podglądu w sieci LAN zwraca bajt w bajt ten sam HTML co w 2.5.1.
 
 ## Licencja
 
